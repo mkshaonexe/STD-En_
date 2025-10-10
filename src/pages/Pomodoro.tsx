@@ -371,6 +371,38 @@ const Pomodoro = () => {
         </div>
         {/* Info below timer */}
         <div className="flex flex-col items-center mt-12">
+          {/* Status Icon above username */}
+          <div className="mb-4">
+            {pomodoroStatus === 'focused' && (
+              <img 
+                src={focusedStatusImg} 
+                alt="Focused" 
+                className="w-16 h-16 object-contain"
+              />
+            )}
+            {pomodoroStatus === 'not_focused' && (
+              <img 
+                src={computerStatusImg} 
+                alt="On PC - Background" 
+                className="w-16 h-16 object-contain"
+              />
+            )}
+            {pomodoroStatus === 'mobile_not_focused' && (
+              <img 
+                src={phoneStatusImg} 
+                alt="On Mobile - Background" 
+                className="w-16 h-16 object-contain"
+              />
+            )}
+            {pomodoroStatus === 'not_studying' && (
+              <img 
+                src={notStudyingStatusImg} 
+                alt="Not Studying" 
+                className="w-16 h-16 object-contain"
+              />
+            )}
+          </div>
+          
           <div className="text-orange-400 text-lg font-semibold">{user?.full_name || user?.name || 'User'}</div>
           {/* Real-time total study time (all subjects) */}
           <div className="text-base text-orange-400 font-mono mt-1">
