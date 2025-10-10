@@ -213,6 +213,35 @@
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
   }
+  
+  /* Mobile viewport optimization - only apply on mobile screens */
+  @media (max-width: 768px) {
+    html {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+    
+    body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      position: fixed;
+      overscroll-behavior: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    #root {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+  }
+  
+  /* Safe area handling for iOS devices with notches */
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }
 
 @layer utilities {

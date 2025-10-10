@@ -25,18 +25,18 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   // Ensure sidebar and its trigger/provider context always work and fill the screen
   return (
     <SidebarProvider>
-      <div className={`min-h-screen w-full flex theme-transition hardware-accelerated hide-scrollbar ${isPomodoroPage ? 'bg-black' : 'bg-background'}`}>
+      <div className={`${isMobile ? 'h-screen' : 'min-h-screen'} w-full flex theme-transition hardware-accelerated hide-scrollbar ${isPomodoroPage ? 'bg-black' : 'bg-background'}`}>
         {/* Sidebar always rendered, slide-over on mobile, always present on desktop */}
         {!((isWelcomePage && !isLoggedIn) || isPomodoroPage) && <AppSidebar />}
 
-        <div className={`flex-1 flex flex-col theme-transition hide-scrollbar ${isPomodoroPage ? 'bg-black' : 'bg-background'}`}>
+        <div className={`flex-1 flex flex-col ${isMobile ? 'h-screen overflow-hidden' : ''} theme-transition hide-scrollbar ${isPomodoroPage ? 'bg-black' : 'bg-background'}`}>
           {/* Show mobile header on mobile, navbar on desktop */}
           {showMobileHeader && !isPomodoroPage && <MobileHeader />}
           {!isMobile && !((isWelcomePage && !isLoggedIn) || isPomodoroPage) && <Navbar />}
           
           <main className={`flex-1 mx-auto w-full theme-transition will-change-scroll hide-scrollbar ${
             isMobile 
-              ? 'px-1 py-2 pb-16 pt-16' // More compact padding for mobile
+              ? 'px-2 py-2 pb-20 pt-16 overflow-y-auto overflow-x-hidden' // Mobile: scrollable content with proper padding
               : 'max-w-7xl px-4 sm:px-6 lg:px-8 py-6 xl:py-8'
           } ${isPomodoroPage ? 'bg-black' : ''}`}>
             {children}

@@ -26,8 +26,8 @@ const BottomNavigation: React.FC = () => {
 
   return (
     <>
-      <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border z-40">
-        <div className="flex items-center justify-around py-1 px-2">
+      <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border z-40 safe-area-bottom">
+        <div className="flex items-center justify-around py-2 px-2">
           {bottomNavItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
@@ -35,13 +35,13 @@ const BottomNavigation: React.FC = () => {
               <Link
                 key={item.name}
                 to={item.href}
-                className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-lg transition-colors ${
+                className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-lg transition-colors ${
                   active
-                    ? 'bg-green-100 text-green-700'
+                    ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                <Icon size={20} />
+                <Icon size={22} />
                 {/* No text label for mobile */}
               </Link>
             );
@@ -49,9 +49,9 @@ const BottomNavigation: React.FC = () => {
           {/* Menu button for mobile */}
           <button
             onClick={() => setShowMenu(true)}
-            className="flex flex-col items-center justify-center py-1.5 px-2 rounded-lg text-muted-foreground hover:text-foreground transition-colors"
+            className="flex flex-col items-center justify-center py-1.5 px-3 rounded-lg text-muted-foreground hover:text-foreground transition-colors"
           >
-            <Menu size={20} />
+            <Menu size={22} />
             {/* No text label for mobile */}
           </button>
         </div>
