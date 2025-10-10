@@ -1,11 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
-import { supabase } from '@/lib/supabaseClient';
+import { supabase, getAppUrl } from '@/lib/supabaseClient';
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '@/contexts/ThemeContext';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Mail } from 'lucide-react';
 
 const genders = [
   { label: 'Male', value: 'male' },
@@ -36,6 +44,9 @@ async function generateUniqueUsername(baseName) {
 }
 
 export default function Register() {
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState('');
+  
   const form = useForm({
     defaultValues: {
       fullName: '',
@@ -67,6 +78,7 @@ export default function Register() {
       email,
       password,
       options: {
+        emailRedirectTo: `${getAppUrl()}/`,
         data: {
           full_name: fullName,
           phone,
@@ -112,10 +124,17 @@ export default function Register() {
         // Don't fail registration if subjects creation fails
       }
 
-      navigate('/login');
+      // Show confirmation modal instead of immediate navigation
+      setRegisteredEmail(email);
+      setShowConfirmationModal(true);
     } else if (error) {
       alert(error.message);
     }
+  };
+
+  const handleCloseModal = () => {
+    setShowConfirmationModal(false);
+    navigate('/login');
   };
 
   return (
@@ -191,6 +210,39 @@ export default function Register() {
           </form>
         </Form>
       </div>
+
+      {/* Email Confirmation Modal */}
+      <Dialog open={showConfirmationModal} onOpenChange={setShowConfirmationModal}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <div className="flex justify-center mb-4">
+              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
+                <Mail className="w-8 h-8 text-primary" />
+              </div>
+            </div>
+            <DialogTitle className="text-center text-2xl">Check Your Email</DialogTitle>
+            <DialogDescription className="text-center space-y-4 pt-4">
+              <p className="text-base">
+                We've sent a confirmation email to:
+              </p>
+              <p className="text-lg font-semibold text-primary break-all">
+                {registeredEmail}
+              </p>
+              <p className="text-base">
+                Please click the confirmation link in the email to verify your account and complete your registration.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Don't forget to check your spam folder if you don't see the email.
+              </p>
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-center mt-4">
+            <Button onClick={handleCloseModal} className="w-full">
+              Go to Login
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 } 

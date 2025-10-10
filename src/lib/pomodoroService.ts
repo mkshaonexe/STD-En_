@@ -148,4 +148,50 @@ export const getDailyTotalStudyTimeForMonth = async (userId: string, year: numbe
   });
 
   return Object.entries(dayMap).map(([date, total_seconds]) => ({ date, total_seconds }));
+};
+
+// Update challenge progress for active challenges
+export const updateChallengeProgress = async (userId: string) => {
+  try {
+    // Get all active challenges the user is participating in
+    const { data: participations, error: participationsError } = await supabase
+      .from('challenge_participants')
+      .select('challenge_id, challenge:group_challenges(*)')
+      .eq('user_id', userId);
+
+    if (participationsError || !participations) return;
+
+    // For each challenge, calculate user's total study time in the challenge period
+    for (const participation of participations) {
+      const challenge = participation.challenge as any;
+      
+      if (!challenge || !challenge.is_active) continue;
+
+      // Get study time for this user during the challenge period
+      const { data: sessions, error: sessionsError } = await supabase
+        .from('pomodoro_sessions')
+        .select('duration')
+        .eq('user_id', userId)
+        .gte('start_time', challenge.start_date)
+        .lte('start_time', challenge.end_date);
+
+      if (sessionsError || !sessions) continue;
+
+      // Calculate total hours
+      const totalSeconds = sessions.reduce((sum, session) => sum + (session.duration || 0), 0);
+      const totalHours = totalSeconds / 3600;
+
+      // Update progress
+      await supabase
+        .from('challenge_participants')
+        .update({
+          progress_hours: totalHours,
+          completed: totalHours >= challenge.study_hours_goal
+        })
+        .eq('challenge_id', challenge.id)
+        .eq('user_id', userId);
+    }
+  } catch (error) {
+    console.error('Error updating challenge progress:', error);
+  }
 }; 

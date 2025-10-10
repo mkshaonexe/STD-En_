@@ -288,3 +288,119 @@ create policy "groupcovers_update_auth"
   to authenticated
   using (bucket_id = 'group-covers')
   with check (bucket_id = 'group-covers');
+
+-- ========== TABLE: group_challenges ==========
+create table if not exists public.group_challenges (
+  id uuid primary key default uuid_generate_v4(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  created_by uuid not null references auth.users(id) on delete set null,
+  name text not null,
+  description text,
+  study_hours_goal integer not null, -- target hours to complete
+  start_date timestamp with time zone not null,
+  end_date timestamp with time zone not null,
+  is_active boolean default true,
+  created_at timestamp with time zone default now()
+);
+
+create index if not exists group_challenges_group_idx on public.group_challenges (group_id);
+create index if not exists group_challenges_active_idx on public.group_challenges (group_id, is_active);
+create index if not exists group_challenges_dates_idx on public.group_challenges (start_date, end_date);
+
+-- ========== TABLE: challenge_participants ==========
+create table if not exists public.challenge_participants (
+  challenge_id uuid not null references public.group_challenges(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  progress_hours decimal(10,2) default 0, -- hours completed
+  joined_at timestamp with time zone default now(),
+  completed boolean default false,
+  primary key (challenge_id, user_id)
+);
+
+create index if not exists challenge_participants_challenge_idx on public.challenge_participants (challenge_id);
+create index if not exists challenge_participants_user_idx on public.challenge_participants (user_id);
+
+-- ========== RLS POLICIES for group_challenges ==========
+alter table public.group_challenges enable row level security;
+
+drop policy if exists "challenges_select_members" on public.group_challenges;
+create policy "challenges_select_members" on public.group_challenges
+  for select to authenticated
+  using (
+    exists (
+      select 1 from public.group_members gm
+      where gm.group_id = group_challenges.group_id
+      and gm.user_id = auth.uid()
+      and gm.status = 'approved'
+    )
+  );
+
+drop policy if exists "challenges_insert_admin" on public.group_challenges;
+create policy "challenges_insert_admin" on public.group_challenges
+  for insert to authenticated
+  with check (
+    exists (
+      select 1 from public.group_members gm
+      where gm.group_id = group_challenges.group_id
+      and gm.user_id = auth.uid()
+      and gm.role in ('admin', 'moderator', 'owner', 'creator')
+      and gm.status = 'approved'
+    )
+  );
+
+drop policy if exists "challenges_update_admin" on public.group_challenges;
+create policy "challenges_update_admin" on public.group_challenges
+  for update to authenticated
+  using (
+    exists (
+      select 1 from public.group_members gm
+      where gm.group_id = group_challenges.group_id
+      and gm.user_id = auth.uid()
+      and gm.role in ('admin', 'moderator', 'owner', 'creator')
+      and gm.status = 'approved'
+    )
+  );
+
+drop policy if exists "challenges_delete_admin" on public.group_challenges;
+create policy "challenges_delete_admin" on public.group_challenges
+  for delete to authenticated
+  using (
+    exists (
+      select 1 from public.group_members gm
+      where gm.group_id = group_challenges.group_id
+      and gm.user_id = auth.uid()
+      and gm.role in ('admin', 'moderator', 'owner', 'creator')
+      and gm.status = 'approved'
+    )
+  );
+
+-- ========== RLS POLICIES for challenge_participants ==========
+alter table public.challenge_participants enable row level security;
+
+drop policy if exists "participants_select_members" on public.challenge_participants;
+create policy "participants_select_members" on public.challenge_participants
+  for select to authenticated
+  using (
+    exists (
+      select 1 from public.group_challenges gc
+      join public.group_members gm on gm.group_id = gc.group_id
+      where gc.id = challenge_participants.challenge_id
+      and gm.user_id = auth.uid()
+      and gm.status = 'approved'
+    )
+  );
+
+drop policy if exists "participants_insert_self" on public.challenge_participants;
+create policy "participants_insert_self" on public.challenge_participants
+  for insert to authenticated
+  with check (user_id = auth.uid());
+
+drop policy if exists "participants_update_self" on public.challenge_participants;
+create policy "participants_update_self" on public.challenge_participants
+  for update to authenticated
+  using (user_id = auth.uid());
+
+drop policy if exists "participants_delete_self" on public.challenge_participants;
+create policy "participants_delete_self" on public.challenge_participants
+  for delete to authenticated
+  using (user_id = auth.uid());

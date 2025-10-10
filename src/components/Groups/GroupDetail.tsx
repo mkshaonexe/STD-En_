@@ -3,12 +3,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Users, Info, MessageCircle, Trophy, Star, Crown, Share2, MoreVertical } from 'lucide-react';
+import { ArrowLeft, Users, Info, MessageCircle, Trophy, Star, Crown, Share2, MoreVertical, Target } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import GroupMembers from './GroupMembers';
 import GroupAbout from './GroupAbout';
 import GroupDiscussion from './GroupDiscussion';
 import GroupLeaderboard from './GroupLeaderboard';
+import GroupChallenges from './GroupChallenges';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabaseClient';
 import { toast } from '@/components/ui/use-toast';
@@ -139,7 +140,8 @@ const GroupDetail: React.FC<GroupDetailProps> = ({ groupId, onBack, group }) => 
     { id: 'members', label: 'Members', icon: Users },
     { id: 'about', label: 'About', icon: Info },
     ...(group.discussion_enabled && isMember ? [{ id: 'discussion', label: 'Discussion', icon: MessageCircle }] : []),
-    { id: 'leaderboard', label: 'Leaderboard', icon: Trophy }
+    { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
+    { id: 'challenge', label: 'Challenge', icon: Target }
   ];
 
   const handleAdminPanel = () => {
@@ -372,6 +374,10 @@ const GroupDetail: React.FC<GroupDetailProps> = ({ groupId, onBack, group }) => 
         
         {activeTab === 'leaderboard' && (
           <GroupLeaderboard groupId={groupId} />
+        )}
+        
+        {activeTab === 'challenge' && (
+          <GroupChallenges groupId={groupId} userRole={group.user_role} />
         )}
       </div>
     </div>

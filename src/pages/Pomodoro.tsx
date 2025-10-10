@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import PomodoroTimer from '@/components/Pomodoro/PomodoroTimer';
 import { useTimerSettings } from '@/contexts/TimerContext';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { savePomodoroSession, updatePomodoroSession, getSubjectStudyTime, getAllSubjectsStudyTimeToday } from '@/lib/pomodoroService';
+import { savePomodoroSession, updatePomodoroSession, getSubjectStudyTime, getAllSubjectsStudyTimeToday, updateChallengeProgress } from '@/lib/pomodoroService';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubjects } from '@/contexts/SubjectsContext';
 import { supabase } from '@/lib/supabaseClient';
@@ -232,17 +232,21 @@ const Pomodoro = () => {
       sessionStartTimeRef.current = null;
       // Update streak after session
       await updateUserStreak(user.id);
+      // Update challenge progress
+      await updateChallengeProgress(user.id);
     }
   };
 
   const handleGiveUp = async () => {
     console.log('handleGiveUp called'); // Debugging line
     // Calculate elapsed time if a session was active
-    if (currentSessionId && sessionStartTimeRef.current) {
+    if (currentSessionId && sessionStartTimeRef.current && user?.id) {
       const startTime = new Date(sessionStartTimeRef.current);
       const endTime = new Date();
       const durationInSeconds = Math.floor((endTime.getTime() - startTime.getTime()) / 1000);
       await handleSessionStop(durationInSeconds, false); // Mark as not completed
+      // Update challenge progress even on give up
+      await updateChallengeProgress(user.id);
     }
     navigate('/');
   };
